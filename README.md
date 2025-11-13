@@ -5,23 +5,24 @@ Requirements--
 -Node.js, v16 or later
 
 -npm (Node package manager)
+
+Tech Stack
+Node.js | Express | SQLite | HTML | CSS | JavaScript
+
+How to Run
 ----------------------------------------
+1. Clone this repository  
+2. Run `npm install`  
+3. Start the server using `node app.js`  
+4. Open `http://localhost:3000` in your browser  
 
-Steps--
-
--Extract the ZIP file into Desktop
-
--Open Command Prompt or Terminal in Desktop
-
--Install all required dependencies by typing: npm install
-
--Start the server by typing: node server.js
-
--Following message should appear: Server running on http://localhost:3000
-
--Open web browser and go to: http://localhost:3000/register
-
-
+Features
+- User registration and login with **bcrypt** password hashing  
+- **CAPTCHA** protection for bot prevention  
+- **Two-Factor Authentication (2FA)** via email and TOTP  
+- Account lockout after failed attempts  
+- SQL injection prevention with prepared statements
+  
 ""
 Register a new user with username, email, password, and CAPTCHA.
 
