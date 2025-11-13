@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            width: 100%;
+            padding-right: 40px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #555;
+            width: 20px;
+            height: 20px;
+            pointer-events: auto;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-password:hover {
+            color: #000;
+        }
+
+        .toggle-password svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        #qrContainer img {
+            margin-top: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Register</h2>
+        <form id="registerForm" method="POST" action="/register">
+            <label>Username:</label>
+            <input type="text" name="username" required>
+
+            <label>Email:</label>
+            <input type="email" name="email" required>
+
+            <label>Password:</label>
+            <div class="password-container">
+                <input type="password" name="password" id="password" required>
+                <span class="toggle-password" data-visible="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/>
+                        <circle cx="12" cy="12" r="3" stroke-width="2" stroke="currentColor"/>
+                    </svg>
+                </span>
+            </div>
+
+            <label>Confirm Password:</label>
+            <div class="password-container">
+                <input type="password" name="confirm_password" id="confirm_password" required>
+                <span class="toggle-password" data-visible="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/>
+                        <circle cx="12" cy="12" r="3" stroke-width="2" stroke="currentColor"/>
+                    </svg>
+                </span>
+            </div>
+
+            <div id="password-strength"></div>
+
+            <label>Captcha:</label>
+            <div>
+                <img id="captcha-img" src="/captcha" alt="captcha">
+                <button type="button" id="refresh-captcha">Refresh</button>
+            </div>
+            <input type="text" name="captcha" required>
+
+            <button type="submit">Register</button>
+
+            <div id="qrContainer" style="text-align:center; margin-top:20px;"></div>
+            <div id="message"></div>
+
+            <p>Already have an account? <a href="/login">Login here</a>.</p>
+        </form>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const input = icon.previousElementSibling;
+                const isVisible = icon.getAttribute('data-visible') === 'true';
+                input.type = isVisible ? 'password' : 'text';
+                icon.setAttribute('data-visible', !isVisible);
+
+                icon.innerHTML = isVisible
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/>
+                        <circle cx="12" cy="12" r="3" stroke-width="2" stroke="currentColor"/>
+                    </svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 3l18 18M10.73 10.73A3 3 0 0113.27 13.27M6.72 6.72A10.45 10.45 0 0112 4.5c6.5 0 10.5 7.5 10.5 7.5a19.58 19.58 0 01-2.36 3.09M17.28 17.28A10.45 10.45 0 0112 19.5c-6.5 0-10.5-7.5-10.5-7.5a19.58 19.58 0 012.36-3.09"/>
+                    </svg>`;
+            });
+        });
+    </script>
+</body>
+</html>

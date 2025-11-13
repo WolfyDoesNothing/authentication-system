@@ -1,0 +1,145 @@
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    width: 350px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2a5298;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2a5298;
+    box-shadow: 0 0 5px rgba(42, 82, 152, 0.3);
+}
+
+button {
+    background-color: #2a5298;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background-color: #1e3c72;
+}
+
+#password-strength {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#captcha-img {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    height: 60px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+#refresh-captcha {
+    background: #555;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 5px;
+    position: relative;
+    top: 0px;
+    margin-left: 15px;
+    cursor: pointer;
+}
+
+#refresh-captcha:hover {
+    background: #333;
+}
+
+#message, #captcha-error {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+#message.success {
+    color: green;
+}
+
+#message.error {
+    color: red;
+}
+
+#verify-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    margin-top: 15px;
+}
+
+#verify-form input[type="text"] {
+    font-size: 16px;
+    margin: 7px;
+}
+
+#verify-form button {
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#verify-totp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    margin-top: 15px;
+}
+
+#verify-totp-form input[type="text"] {
+    font-size: 16px;
+    margin: 7px;
+}
+
+#verify-totp-form button {
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}

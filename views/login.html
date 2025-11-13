@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            width: 100%;
+            padding-right: 40px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #555;
+            width: 20px;
+            height: 20px;
+            pointer-events: auto;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-password:hover {
+            color: #000;
+        }
+
+        .toggle-password svg {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Login</h2>
+        <form id="login-form">
+            <label>Username</label>
+            <input type="text" name="username" required>
+
+            <label>Password</label>
+            <div class="password-container">
+                <input type="password" name="password" required>
+                <span class="toggle-password" data-visible="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/>
+                        <circle cx="12" cy="12" r="3" stroke-width="2" stroke="currentColor"/>
+                    </svg>
+                </span>
+            </div>
+
+            <button type="submit">Login</button>
+
+            <p>Forgot password? <a href="/change_password">Change Password</a>.</p>
+        </form>
+
+        <form id="verify-form" style="display:none;">
+            <label>Enter 2FA Code</label>
+            <input type="text" name="code" required>
+            <button type="submit">Verify</button>
+        </form>
+
+        <form id="verify-totp-form" style="display:none;">
+            <label>Enter Authenticator App Code</label>
+            <input type="text" name="totp_code" required>
+            <button type="submit">Verify</button>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        // Password visibility
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const input = icon.previousElementSibling;
+                const isVisible = icon.getAttribute('data-visible') === 'true';
+                input.type = isVisible ? 'password' : 'text';
+                icon.setAttribute('data-visible', !isVisible);
+
+                icon.innerHTML = isVisible
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/>
+                        <circle cx="12" cy="12" r="3" stroke-width="2" stroke="currentColor"/>
+                    </svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 3l18 18M10.73 10.73A3 3 0 0113.27 13.27M6.72 6.72A10.45 10.45 0 0112 4.5c6.5 0 10.5 7.5 10.5 7.5a19.58 19.58 0 01-2.36 3.09M17.28 17.28A10.45 10.45 0 0112 19.5c-6.5 0-10.5-7.5-10.5-7.5a19.58 19.58 0 012.36-3.09"/>
+                    </svg>`;
+            });
+        });
+
+        const loginForm = document.getElementById('login-form');
+        const verifyForm = document.getElementById('verify-form');
+        const message = document.getElementById('message');
+        const codeInput = verifyForm.querySelector('input[name="code"]');
+        const verifyTotpForm = document.getElementById('verify-totp-form');
+        const totpInput = verifyTotpForm.querySelector('input[name="totp_code"]');
+
+        // Login form submission
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(loginForm));
+
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const text = await res.text();
+
+            if (res.ok && text.includes('Verification code sent')) {
+                loginForm.style.display = 'none';
+                verifyForm.style.display = 'block';
+                message.style.color = 'green';
+                message.textContent = text;
+            } else {
+                message.style.color = 'red';
+                message.textContent = text;
+            }
+        });
+
+        // 2FA verification form submission
+        verifyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(verifyForm));
+
+            const res = await fetch('/verify-2fa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const text = await res.text();
+
+            if (res.ok && text.includes('Email verified')) {
+                verifyForm.style.display = 'none';
+                verifyTotpForm.style.display = 'block';
+                message.style.color = 'green';
+                message.textContent = 'Email 2FA verified. Please enter your authenticator app code.';
+            } else {
+                message.style.color = 'red';
+                message.textContent = text;
+            }
+        });
+
+        // TOTP verification form submission
+        verifyTotpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(verifyTotpForm));
+
+            const res = await fetch('/verify-totp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const text = await res.text();
+
+          if (res.ok && text.includes('Login successful')) {
+                message.style.color = 'green';
+                message.textContent = text;
+                totpInput.value = '';
+            } else {
+                message.style.color = 'red';
+                message.textContent = text;
+                totpInput.value = '';
+            }
+        });
+
+        
+    </script>
+</body>
+</html>
